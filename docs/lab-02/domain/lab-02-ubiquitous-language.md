@@ -17,4 +17,4 @@
 | Событие | event | Сообщение для доставки |
 | Версия | version | Поколение данных одного владельца |
 
-Не используем Booking и Seat из примера другого домена и WalletBalance из учёта счетов. Сверка трёх совпадений — Entry, Budget, period одинаково обозначены в модели, [правилах](lab-02-aggregates.md) и [коде](https://github.com/parad1ssseee/finjournal/blob/main/src/finjournal/domain/model.py).
+Не используем Booking и Seat из примера другого домена и WalletBalance из учёта счетов. Сверка трёх совпадений — Entry, Budget, period одинаково обозначены в модели, [правилах](lab-02-aggregates.md) и [коде](../../../src/finjournal/domain/model.py).
