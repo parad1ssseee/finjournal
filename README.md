@@ -6,9 +6,9 @@
 
 **Ситник Роман · ИВТ-234 · ОмГТУ · Технологии разработки программных систем**
 
-[Пояснительная записка](docs/coursework.md) · [Что проверено по девяти работам](docs/acceptance.md) · [Результаты испытаний](docs/testing/strategy.md)
+[Пояснительная записка](docs/lab-09/lab-09-coursework.md) · [Что проверено по девяти работам](docs/lab-09/lab-09-acceptance.md) · [Результаты испытаний](docs/lab-05/testing/lab-05-strategy.md)
 
-![Мартовский журнал с доходом 45 000 рублей и расходами 8 200 рублей](docs/demo.png)
+![Мартовский журнал с доходом 45 000 рублей и расходами 8 200 рублей](docs/lab-08/lab-08-demo.png)
 
 ## Запуск
 
@@ -31,10 +31,10 @@ docker compose ps -a
 
 ## Как устроен проект
 
-- [Сервер](src/finjournal/) — Python, FastAPI, Pydantic, PostgreSQL, psycopg, Alembic.
-- [Клиент](frontend/) — Vue 3, Vite, Ajv, Nginx.
+- [Сервер](src/finjournal) — Python, FastAPI, Pydantic, PostgreSQL, psycopg, Alembic.
+- [Клиент](frontend) — Vue 3, Vite, Ajv, Nginx.
 - [События](src/finjournal/workers/relay.py) — transactional outbox, RabbitMQ, Valkey, SMTP в Mailpit.
-- [CI](.github/workflows/ci.yml) — программные проверки, PostgreSQL, Chrome, диаграммы и Docker Compose. [Поставка](docs/runbooks/deploy.md) требует отдельного стенда.
+- [CI](.github/workflows/ci.yml) — программные проверки, PostgreSQL, Chrome, диаграммы и Docker Compose. [Поставка](docs/lab-06/runbooks/lab-06-deploy.md) требует отдельного стенда.
 
 ## Изменения и тесты
 
@@ -57,19 +57,21 @@ cd ..
 
 После редактирования посмотрите `git diff`, добавьте только нужные файлы через `git add`, зафиксируйте их и отправьте ветку. Откройте PR. [Формат коммитов и ревью](CONTRIBUTING.md). Для запуска хуков активируйте окружение uv или используйте `uv run git commit`.
 
-## Материалы
+## Лабораторные работы
 
-| Работа | Где искать |
-| --- | --- |
-| 1 | [Проблема и MVP](docs/requirements.md) · [CJM](docs/customer-journey-map.md) · [Истории](docs/user-story-map.md) · [План](docs/roadmap.md) · [Гант](docs/gantt.md) · [Процесс](docs/process.md) · [Изменения](docs/CHANGELOG.md) |
-| 2 | [Архитектура](docs/architecture.md) · [Словарь](docs/domain/ubiquitous-language.md) · [Диаграммы](docs/architecture/README.md) · [Матрица](docs/traceability.md) |
-| 3 | [Разделение сценариев](docs/refactoring.md) |
-| 4 | [Данные](docs/data-notes.md) · [Контракт](docs/api/openapi.yaml) |
-| 5 | [Стратегия испытаний](docs/testing/strategy.md) · [Протокол измерений](docs/experiment.txt) |
-| 6 | [Доставка](docs/deployment-notes.md) · [Диагностика](docs/runbooks/troubleshooting.md) |
-| 7 | [Цели](docs/slo.md) · [Оповещения](docs/runbooks/alerts.md) · [Аудит](docs/security-audit.md) |
-| 8 | [Контракт клиента](docs/api/consumer-expectations.md) · [Тесты браузера](frontend/tests/e2e/) |
-| 9 | [Самоаудит](docs/antipatterns/self-audit.md) · [Разбор](docs/architecture-review.md) · [Проектирование](docs/system-design.md) · [Ретроспектива](docs/retrospective.md) |
+Ветки — последовательные учебные снимки, восстановленные по готовому проекту. Откройте ветку нужной лабораторной или её каталог. README каждой работы содержит ссылки на файлы и команды проверки.
+
+| ЛР | Тема | Ветка GitHub | Материалы |
+| --- | --- | --- | --- |
+| 01 | Продукт и репозиторий | [lab-01](https://github.com/parad1ssseee/finjournal/tree/lab-01) | [Файлы ЛР 01](docs/lab-01/README.md) |
+| 02 | Требования и архитектура | [lab-02](https://github.com/parad1ssseee/finjournal/tree/lab-02) | [Файлы ЛР 02](docs/lab-02/README.md) |
+| 03 | Сервис и проектирование кода | [lab-03](https://github.com/parad1ssseee/finjournal/tree/lab-03) | [Файлы ЛР 03](docs/lab-03/README.md) |
+| 04 | PostgreSQL и HTTP API | [lab-04](https://github.com/parad1ssseee/finjournal/tree/lab-04) | [Файлы ЛР 04](docs/lab-04/README.md) |
+| 05 | Инженерия качества | [lab-05](https://github.com/parad1ssseee/finjournal/tree/lab-05) | [Файлы ЛР 05](docs/lab-05/README.md) |
+| 06 | События и доставка | [lab-06](https://github.com/parad1ssseee/finjournal/tree/lab-06) | [Файлы ЛР 06](docs/lab-06/README.md) |
+| 07 | Наблюдаемость | [lab-07](https://github.com/parad1ssseee/finjournal/tree/lab-07) | [Файлы ЛР 07](docs/lab-07/README.md) |
+| 08 | Браузерный клиент | [lab-08](https://github.com/parad1ssseee/finjournal/tree/lab-08) | [Файлы ЛР 08](docs/lab-08/README.md) |
+| 09 | Аудит и защита | [lab-09](https://github.com/parad1ssseee/finjournal/tree/lab-09) | [Файлы ЛР 09](docs/lab-09/README.md) |
 
 ## Лицензия
 

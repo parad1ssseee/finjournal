@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import YAML from 'yaml'
-const spec=YAML.parse(fs.readFileSync('../docs/api/openapi.yaml','utf8'))
+const spec=YAML.parse(fs.readFileSync('../docs/lab-04/api/lab-04-openapi.yaml','utf8'))
 const schemas=spec.components.schemas
 for(const prop of ['kind','state','category'])delete schemas.Entry.properties[prop].enum
 function expand(obj){
@@ -17,4 +17,4 @@ const ajv=formats(new Ajv({code:{source:true}}))
 for(const [name,value] of Object.entries(expand(schemas)))ajv.addSchema(value,name)
 const code=standalone.default(ajv)
 const built=buildSync({stdin:{contents:code,resolveDir:process.cwd()},format:'esm',bundle:true,write:false,minify:true,legalComments:'none'})
-fs.writeFileSync('src/generated.js','// Generated from docs/api/openapi.yaml. Do not edit.\n'+built.outputFiles[0].text)
+fs.writeFileSync('src/generated.js','// Generated from docs/lab-04/api/lab-04-openapi.yaml. Do not edit.\n'+built.outputFiles[0].text)
