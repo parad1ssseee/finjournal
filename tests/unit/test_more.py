@@ -1,8 +1,11 @@
 from time import time
+from unittest.mock import Mock
 
 import jwt
 import pytest
+from redis import RedisError
 
+from finjournal.adapters.cache import Cache
 from finjournal.api.security import Auth
 from finjournal.config import Settings
 from finjournal.domain.model import Budget, period, summarize
@@ -26,6 +29,14 @@ def test_token_time():
         assert claims["iat"] <= time()
 
 
+def test_cache_falls_back():
+    c = Cache.__new__(Cache)
+    c.client = Mock()
+    c.ttl = 5
+    c.client.get.side_effect = RedisError("offline")
+    c.client.setex.side_effect = RedisError("offline")
+    assert c.read("x") is None
+    c.write("x", {"amount": 100})
 
 
 @pytest.mark.parametrize(

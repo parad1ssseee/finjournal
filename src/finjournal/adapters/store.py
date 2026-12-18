@@ -1,3 +1,4 @@
+from uuid import uuid4
 
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -60,7 +61,19 @@ class Store:
         self.db.execute("UPDATE entries SET state='void' WHERE id=%s", (entry_id,))
 
     def event(self, owner, kind, item_id, month):
-        self.db.execute("UPDATE accounts SET version=version+1 WHERE id=%s", (owner,))
+        key = uuid4()
+        row = self.db.execute(
+            "UPDATE accounts SET version=version+1 WHERE id=%s RETURNING version", (owner,)
+        ).fetchone()
+        assert row
+        self.db.execute(
+            "INSERT INTO outbox(id,owner,kind,item_id,month,version) VALUES (%s,%s,%s,%s,%s,%s)",
+            (key, owner, kind, item_id, month, row["version"]),
+        )
+        self.db.execute(
+            "INSERT INTO audit_log(owner,event_id,kind,item_id) VALUES (%s,%s,%s,%s)",
+            (owner, key, kind, item_id),
+        )
 
     def version(self, owner):
         row = self.db.execute("SELECT version FROM accounts WHERE id=%s", (owner,)).fetchone()

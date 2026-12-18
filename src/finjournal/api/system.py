@@ -1,12 +1,48 @@
-from fastapi import APIRouter, Request
+import socket
+from urllib.parse import urlparse
+
+from fastapi import APIRouter, Request, Response
+
 
 router = APIRouter()
+
 
 @router.get("/health")
 def health():
     return {"status": "ok"}
 
+
 @router.get("/version")
 def version(req: Request):
-    cfg = req.app.state.cfg
-    return {"version": cfg.app_version, "environment": cfg.app_env}
+    c = req.app.state.cfg
+    return {"version": c.app_version, "environment": c.app_env}
+
+
+@router.get("/ready")
+def ready(req: Request, res: Response):
+    state = req.app.state
+    checks = {"database": False, "cache": False, "broker": False}
+    try:
+        with state.pool.connection(timeout=0.6) as db:
+            db.execute("SELECT 1 FROM accounts LIMIT 1")
+            checks["database"] = True
+    except Exception:
+        pass
+    try:
+        checks["cache"] = state.cache.ping()
+    except Exception:
+        pass
+    if state.cfg.app_env != "local":
+        try:
+            url = urlparse(state.cfg.broker_url.get_secret_value())
+            with socket.create_connection(
+                (url.hostname or "localhost", url.port or 5672), timeout=0.4
+            ):
+                checks["broker"] = True
+        except OSError:
+            pass
+    status = "ready" if all(checks.values()) else "degraded"
+    if state.draining or not checks["database"]:
+        status = "unavailable"
+        res.status_code = 503
+    return dict(status=status, checks=checks)

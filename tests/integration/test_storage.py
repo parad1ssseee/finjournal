@@ -38,7 +38,7 @@ def test_atomic_rollback():
                     owner, str(uuid4()), Entry(0, date(2026, 1, 1), "expense", "Дом", 10)
                 )
                 raise RuntimeError()
-        for table in ("entries",):
+        for table in ("entries", "outbox", "audit_log"):
             assert (
                 db.execute(
                     psycopg.sql.SQL("SELECT count(*) n FROM {} WHERE owner=%s").format(
@@ -64,5 +64,9 @@ def test_concurrent_retry():
         with ThreadPoolExecutor(max_workers=2) as pool:
             a, b = pool.map(add, [0, 1])
         assert a.id == b.id
-        row = db.execute("SELECT count(*) n FROM entries WHERE owner=%s", (owner,)).fetchone()
-        assert row["n"] == 1
+        assert (
+            db.execute("SELECT count(*) n FROM outbox WHERE owner=%s", (owner,)).fetchone()["n"]
+            == 1
+        )
+        with pytest.raises(psycopg.errors.RaiseException):
+            db.execute("DELETE FROM audit_log WHERE owner=%s", (owner,))
