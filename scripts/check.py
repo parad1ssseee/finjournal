@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 names = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
-for path in "README.md CONTRIBUTING.md LICENSE .gitignore .editorconfig docs/requirements.md docs/process.md docs/CHANGELOG.md docs/gantt.md docs/roadmap.md docs/customer-journey-map.md docs/user-story-map.md docs/api/openapi.yaml .github/workflows/ci.yml".split():
+for path in "README.md CONTRIBUTING.md LICENSE .gitignore .editorconfig docs/lab-01/lab-01-requirements.md docs/lab-01/lab-01-process.md docs/lab-01/lab-01-changelog.md docs/lab-01/lab-01-gantt.md docs/lab-01/lab-01-roadmap.md docs/lab-01/lab-01-customer-journey-map.md docs/lab-01/lab-01-user-story-map.md docs/lab-04/api/lab-04-openapi.yaml .github/workflows/ci.yml".split():
     assert path in names and Path(path).stat().st_size, path
 for name in filter(None, names):
     p = Path(name)
@@ -25,7 +25,7 @@ for name in filter(None, names):
         text = p.read_text(encoding="utf8")
         for h in ["Статус", "Контекст", "Варианты", "Решение", "Последствия", "Пересмотр"]:
             assert h in text, (name, h)
-        assert p.name in Path("docs/adr/README.md").read_text(encoding="utf8")
+        assert p.name in Path("docs/lab-02/adr/README.md").read_text(encoding="utf8")
     if p.suffix == ".vue":
         assert "v-html" not in p.read_text(encoding="utf8")
     if p.parent.name in ("domain", "services") and p.suffix == ".py":

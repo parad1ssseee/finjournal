@@ -11,7 +11,7 @@ pytestmark = pytest.mark.contract
 
 
 def test_contract():
-    spec = yaml.safe_load(Path("docs/api/openapi.yaml").read_text(encoding="utf8"))
+    spec = yaml.safe_load(Path("docs/lab-04/api/lab-04-openapi.yaml").read_text(encoding="utf8"))
     validate(spec)
     assert {(r.path, next(iter(r.methods)).lower()) for r in api.routes} == {
         (p, m) for p, methods in spec["paths"].items() for m in methods
