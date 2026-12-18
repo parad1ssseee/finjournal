@@ -98,8 +98,8 @@ jobs:
           TAG=sha-$GITHUB_SHA
           docker compose build --build-arg APP_VERSION="$TAG"
           docker compose up -d --no-build
-          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8080/health
-          curl -fsS http://127.0.0.1:8080/version | grep "$TAG"
+          curl --retry 15 --retry-all-errors --retry-delay 2 --max-time 4 --retry-max-time 40 -fsS http://127.0.0.1:8080/health
+          curl --retry 5 --retry-all-errors --retry-delay 1 --max-time 4 --retry-max-time 12 -fsS http://127.0.0.1:8080/version | grep "$TAG"
           python3 scripts/compose_smoke.py
           docker compose stop cache
           python3 scripts/degradation.py
@@ -115,7 +115,9 @@ jobs:
           TAG: sha-${{ github.sha }}
       - name: Diagnostics
         if: failure()
-        run: docker compose logs --tail 30 api migrate web worker
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 30 api migrate web worker
       - name: Registry login
         if: github.ref == 'refs/heads/main' && inputs.publish
         uses: docker/login-action@v3
