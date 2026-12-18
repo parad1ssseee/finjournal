@@ -1,0 +1,6 @@
+flowchart LR
+ Identity[Доступ] -->|Published Language · owner id| Journal[Учёт]
+ Journal -->|Customer Supplier · суммы| Analytics[Анализ и план]
+ Journal -->|Published Language · EntryAdded и EntryVoided| Notify[Доставка]
+ Analytics -->|Published Language · LimitSet| Notify
+ Notify -->|Anticorruption Layer · SMTP| Mail[Почтовый сервис]
