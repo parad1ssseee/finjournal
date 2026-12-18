@@ -1,7 +1,7 @@
-name: Lab 04
+name: Lab 05
 on:
   push:
-    branches: [lab-04]
+    branches: [lab-05]
 permissions:
   contents: read
 jobs:
@@ -19,4 +19,5 @@ jobs:
         with:
           version: '0.14.0'
       - run: uv sync --frozen
-      - run: uv run pytest -q tests/unit/test_characterization.py
+      - run: uv run pytest -q tests/unit tests/contract
+      - run: uv run python scripts/mutations.py
