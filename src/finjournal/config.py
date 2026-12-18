@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     broker_url: SecretStr = Field(min_length=8)
     cache_url: SecretStr = Field(min_length=8)
     jwt_secret: SecretStr = Field(min_length=32)
+    db_password: SecretStr | None = None
+    mq_password: SecretStr | None = None
+    grafana_password: SecretStr | None = None
     port: int = Field(default=8000, ge=1, le=65535)
     app_env: Literal["local", "development", "test", "stage"] = "development"
     app_version: str = "1.0.0"

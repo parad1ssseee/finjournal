@@ -1,0 +1,57 @@
+migration cycle 1 OK
+migration cycle 2 OK
+migration cycle 3 OK
+PLAN 10000 before
+Limit  (cost=343.16..343.23 rows=30 width=74) (actual time=6.595..6.597 rows=30.00 loops=1)
+  Buffers: shared hit=132 read=135 dirtied=134 written=64
+  ->  Sort  (cost=343.16..343.93 rows=310 width=74) (actual time=6.593..6.594 rows=30.00 loops=1)
+        Sort Key: day DESC, id DESC
+        Sort Method: top-N heapsort  Memory: 32kB
+        Buffers: shared hit=132 read=135 dirtied=134 written=64
+        ->  Seq Scan on entries  (cost=0.00..334.00 rows=310 width=74) (actual time=1.076..6.472 rows=310.00 loops=1)
+              Filter: ((day >= '2026-03-01'::date) AND (day < '2026-04-01'::date) AND (owner = '1'::smallint) AND (state = 'active'::text))
+              Rows Removed by Filter: 9690
+              Buffers: shared hit=132 read=135 dirtied=134 written=64
+Planning:
+  Buffers: shared hit=71 read=23 dirtied=1
+Planning Time: 0.920 ms
+Execution Time: 6.623 ms
+PLAN 10000 after
+Limit  (cost=0.29..25.25 rows=30 width=74) (actual time=0.105..0.368 rows=30.00 loops=1)
+  Buffers: shared hit=22 read=13 written=13
+  ->  Index Scan using entries_month on entries  (cost=0.29..258.26 rows=310 width=74) (actual time=0.104..0.366 rows=30.00 loops=1)
+        Index Cond: ((owner = '1'::smallint) AND (day >= '2026-03-01'::date) AND (day < '2026-04-01'::date))
+        Index Searches: 1
+        Buffers: shared hit=22 read=13 written=13
+Planning:
+  Buffers: shared hit=16 read=7 dirtied=2 written=7
+Planning Time: 0.485 ms
+Execution Time: 0.385 ms
+RESULT 10000 200 p95_ms 17.43 median_ms 6.81 seconds 9.96
+PLAN 50000 before
+Limit  (cost=1712.10..1712.17 rows=30 width=74) (actual time=40.384..40.387 rows=30.00 loops=1)
+  Buffers: shared hit=532 read=669 dirtied=534 written=501
+  ->  Sort  (cost=1712.10..1715.92 rows=1527 width=74) (actual time=40.384..40.385 rows=30.00 loops=1)
+        Sort Key: day DESC, id DESC
+        Sort Method: top-N heapsort  Memory: 32kB
+        Buffers: shared hit=532 read=669 dirtied=534 written=501
+        ->  Seq Scan on entries  (cost=0.00..1667.00 rows=1527 width=74) (actual time=0.395..40.051 rows=1550.00 loops=1)
+              Filter: ((day >= '2026-03-01'::date) AND (day < '2026-04-01'::date) AND (owner = '1'::smallint) AND (state = 'active'::text))
+              Rows Removed by Filter: 48450
+              Buffers: shared hit=532 read=669 dirtied=534 written=501
+Planning:
+  Buffers: shared hit=53 read=6 written=4
+Planning Time: 0.476 ms
+Execution Time: 40.409 ms
+PLAN 50000 after
+Limit  (cost=0.41..24.99 rows=30 width=74) (actual time=0.066..0.961 rows=30.00 loops=1)
+  Buffers: shared hit=2 read=31 written=22
+  ->  Index Scan using entries_month on entries  (cost=0.41..1251.52 rows=1527 width=74) (actual time=0.066..0.957 rows=30.00 loops=1)
+        Index Cond: ((owner = '1'::smallint) AND (day >= '2026-03-01'::date) AND (day < '2026-04-01'::date))
+        Index Searches: 1
+        Buffers: shared hit=2 read=31 written=22
+Planning:
+  Buffers: shared hit=16 read=7 dirtied=2 written=7
+Planning Time: 0.392 ms
+Execution Time: 0.979 ms
+RESULT 50000 200 p95_ms 22.1 median_ms 11.33 seconds 9.96

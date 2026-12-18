@@ -1,0 +1,51 @@
+name: Deploy
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Verified sha- plus forty hex digits
+        required: true
+      rollback:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: staging
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      TARGET: ${{ secrets.STAGE_TARGET }}
+    steps:
+      - run: '[[ "$TAG" =~ ^sha-[0-9a-f]{40}$ ]] && echo "REV=${TAG#sha-}" >> "$GITHUB_ENV"'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REV }}
+      - name: Release on authorized staging host
+        env:
+          DEPLOY_KEY: ${{ secrets.STAGE_KEY }}
+          HOST_KEYS: ${{ secrets.STAGE_KNOWN_HOSTS }}
+          ROLLBACK: ${{ inputs.rollback }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$HOST_KEYS" > ~/.ssh/known_hosts
+          scp -o StrictHostKeyChecking=yes compose.prod.yaml "$TARGET:finjournal/compose.prod.yaml"
+          ssh -o StrictHostKeyChecking=yes "$TARGET" "cd finjournal && TAG=$TAG ROLLBACK=$ROLLBACK bash -s" <<'REMOTE'
+          set -eu
+          trap 'echo "$(date -u) $TAG exit=$?" >> deploy.log' EXIT
+          export TAG
+          docker compose -f compose.prod.yaml pull
+          if [ "$ROLLBACK" = true ]; then
+            docker compose -f compose.prod.yaml up -d --no-deps api worker web
+          else
+            docker compose -f compose.prod.yaml up -d
+          fi
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8080/version | grep "$TAG"
+          REMOTE
+      - if: always()
+        run: echo "Staging $TAG · ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"

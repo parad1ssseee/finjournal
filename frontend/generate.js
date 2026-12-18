@@ -9,4 +9,12 @@ function expand(obj){
  if(obj&&typeof obj==='object')return Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,expand(v)]))
  return obj
 }
-fs.writeFileSync('src/generated.js','// Generated from docs/api/openapi.yaml. Do not edit.\nexport default '+JSON.stringify(expand(schemas),null,2)+'\n')
+import Ajv from 'ajv'
+import formats from 'ajv-formats'
+import standalone from 'ajv/dist/standalone/index.js'
+import {buildSync} from 'esbuild'
+const ajv=formats(new Ajv({code:{source:true}}))
+for(const [name,value] of Object.entries(expand(schemas)))ajv.addSchema(value,name)
+const code=standalone.default(ajv)
+const built=buildSync({stdin:{contents:code,resolveDir:process.cwd()},format:'esm',bundle:true,write:false,minify:true,legalComments:'none'})
+fs.writeFileSync('src/generated.js','// Generated from docs/api/openapi.yaml. Do not edit.\n'+built.outputFiles[0].text)

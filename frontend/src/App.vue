@@ -320,8 +320,7 @@ function submit() {
               :key="key"
               class="card"
             >
-              <span>{{ label }}</span
-              ><strong
+              <span>{{ label }}</span><strong
                 >{{ key === "net" && report.net > 0 ? "+" : ""
                 }}{{ money(report[key]) }}</strong
               >
@@ -341,8 +340,7 @@ function submit() {
                     >{{ row.kind === "income" ? "↙" : "↗" }}</i
                   >
                   <div>
-                    <b>{{ row.category }}</b
-                    ><span
+                    <b>{{ row.category }}</b><span
                       >{{ row.day.split("-").reverse().join(".") }} ·
                       {{ labels[row.kind] || row.kind }}</span
                     >
@@ -447,8 +445,9 @@ function submit() {
           >
           <p v-if="error" role="alert">{{ error }}</p>
           <button :disabled="saving">
-            {{ mode === "cancel" ? "Подтвердить отмену" : "Сохранить" }}</button
-          ><button
+            {{
+              mode === "cancel" ? "Подтвердить отмену" : "Сохранить"
+            }}</button><button
             type="button"
             :disabled="saving"
             class="link"

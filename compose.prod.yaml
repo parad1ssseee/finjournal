@@ -1,0 +1,129 @@
+name: finjournal-stage
+x-settings: &id001
+  DATABASE_URL: ${DATABASE_URL:?Run scripts/configure.py}
+  JWT_SECRET: ${JWT_SECRET:?Missing JWT_SECRET}
+  CACHE_URL: ${CACHE_URL:?Missing CACHE_URL}
+  BROKER_URL: ${BROKER_URL:?Missing BROKER_URL}
+  TRACE_URL: ${TRACE_URL:-}
+  APP_ENV: stage
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: journal
+      POSTGRES_USER: journal
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Missing DB_PASSWORD}
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U journal -d journal
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+  broker:
+    image: rabbitmq:4-alpine
+    hostname: broker
+    environment:
+      RABBITMQ_DEFAULT_USER: journal
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASSWORD:?Missing MQ_PASSWORD}
+    volumes:
+    - messages:/var/lib/rabbitmq
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - ping
+      start_period: 35s
+      interval: 10s
+      timeout: 6s
+      retries: 10
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+  cache:
+    image: valkey/valkey:8-alpine
+    healthcheck:
+      test:
+      - CMD
+      - valkey-cli
+      - ping
+      interval: 5s
+      timeout: 3s
+      retries: 8
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+  mail:
+    image: axllent/mailpit:v1.21
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+  migrate:
+    environment: *id001
+    command:
+    - alembic
+    - upgrade
+    - head
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+    image: ghcr.io/parad1ssseee/finjournal:${TAG:?Specify TAG}
+    mem_limit: 384m
+    cpus: 1.0
+  api:
+    environment: *id001
+    stop_grace_period: 25s
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      broker:
+        condition: service_started
+      cache:
+        condition: service_started
+    image: ghcr.io/parad1ssseee/finjournal:${TAG:?Specify TAG}
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+  worker:
+    command:
+    - python
+    - -m
+    - finjournal.workers.relay
+    environment: *id001
+    healthcheck:
+      disable: true
+    stop_grace_period: 25s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      broker:
+        condition: service_started
+      cache:
+        condition: service_started
+    image: ghcr.io/parad1ssseee/finjournal:${TAG:?Specify TAG}
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+  web:
+    ports:
+    - 127.0.0.1:8080:8080
+    depends_on:
+      api:
+        condition: service_healthy
+    image: ghcr.io/parad1ssseee/finjournal-web:${TAG:?Specify TAG}
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+volumes:
+  pgdata: null
+  messages: null

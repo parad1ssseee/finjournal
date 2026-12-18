@@ -1,10 +1,4 @@
-import Ajv from "ajv";
-import formats from "ajv-formats";
-import schemas from "./generated";
-const ajv = formats(new Ajv());
-const validators = Object.fromEntries(
-  Object.entries(schemas).map(([name, value]) => [name, ajv.compile(value)]),
-);
+import validators from "./generated";
 export function validate(type, data) {
   if (!validators[type](data))
     throw Error("Формат ответа не совпал с контрактом. Обновите страницу.");
