@@ -11,7 +11,7 @@
 | [Ограничить кеш отчёта версией владельца](adr/lab-02-0005-cache.md) | FR-04, NFR-01, NFR-03 |
 | [Использовать параметризованный SQL и уникальный ключ](../lab-04/adr/lab-04-0006-data-access.md) | FR-02, FR-05, C-02 |
 | [Сохранять событие вместе с операцией](../lab-07/adr/lab-07-0007-transactional-outbox.md) | FR-07, NFR-03 |
-| [Собрать Vue 3 и проверять ответы через Ajv](https://github.com/parad1ssseee/finjournal/blob/main/docs/lab-08/adr/lab-08-0008-frontend-stack.md) | FR-03, FR-04, NFR-04 |
+| [Собрать Vue 3 и проверять ответы через Ajv](../lab-08/adr/lab-08-0008-frontend-stack.md) | FR-03, FR-04, NFR-04 |
 | [Отделить сортировку категорий от вычисления результата](https://github.com/parad1ssseee/finjournal/blob/main/docs/lab-09/adr/lab-09-0009-architectural-refactoring.md) | FR-04, FR-06 |
 | [Рассмотреть отзыв по jti с ограниченным сроком](https://github.com/parad1ssseee/finjournal/blob/main/docs/lab-09/adr/lab-09-0010-token-revocation.md) | FR-01, NFR-02, NFR-03 |
 

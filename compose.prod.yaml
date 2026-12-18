@@ -94,8 +94,6 @@ services:
     mem_limit: 768m
     cpus: 1.0
     restart: unless-stopped
-    ports:
-    - 127.0.0.1:8080:8000
   worker:
     command:
     - python
@@ -113,6 +111,16 @@ services:
       cache:
         condition: service_started
     image: ghcr.io/parad1ssseee/finjournal:${TAG:?Specify TAG}
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+  web:
+    ports:
+    - 127.0.0.1:8080:8080
+    depends_on:
+      api:
+        condition: service_healthy
+    image: ghcr.io/parad1ssseee/finjournal-web:${TAG:?Specify TAG}
     mem_limit: 384m
     cpus: 1.0
     restart: unless-stopped
