@@ -77,10 +77,10 @@ jobs:
           npm run e2e
       - name: Render diagrams
         run: |
-          npm install --prefix "$RUNNER_TEMP/mermaid" @mermaid-js/mermaid-cli@11 --ignore-scripts
+          npm ci --prefix tools/diagrams --ignore-scripts --no-audit --no-fund
           printf '{"executablePath":"/usr/bin/google-chrome","args":["--no-sandbox"]}' > "$RUNNER_TEMP/browser.json"
           for f in $(find docs -name '*.mmd'); do
-            "$RUNNER_TEMP/mermaid/node_modules/.bin/mmdc" -p "$RUNNER_TEMP/browser.json" -i "$f" -o "$RUNNER_TEMP/$(basename "$f").svg"
+            tools/diagrams/node_modules/.bin/mmdc -p "$RUNNER_TEMP/browser.json" -i "$f" -o "$RUNNER_TEMP/$(basename "$f").svg"
           done
   images:
     name: Containers
