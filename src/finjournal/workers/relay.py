@@ -106,7 +106,7 @@ def process(q, data, cache, cfg):
 
 
 def consume(ch, q, method, body, cache, cfg):
-    data = {"id": str(uuid4()), "kind": "invalid"}
+    data: dict = {"id": str(uuid4()), "kind": "invalid"}
     try:
         raw = json.loads(body)
         if not isinstance(raw, dict) or not {"id", "kind"} <= raw.keys():
