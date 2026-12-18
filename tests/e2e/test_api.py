@@ -78,3 +78,16 @@ def test_month(client):
     assert c.delete(loc, headers=h).json()["state"] == "void"
     assert c.delete(loc, headers=h).status_code == 409
     assert c.get(report, headers=h).json()["net"] == 4500000
+
+
+def test_system(client):
+    r = client.get("/health", headers={"X-Request-Id": "demo-123"})
+    assert r.json() == {"status": "ok"} and r.headers["X-Request-Id"] == "demo-123"
+    assert client.get("/ready").status_code == 200
+    assert "version" in client.get("/version").json()
+    assert "http_duration_seconds" in client.get("/metrics").text
+    client.app.state.draining = True
+    try:
+        assert client.get("/ready").status_code == 503
+    finally:
+        client.app.state.draining = False

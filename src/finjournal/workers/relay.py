@@ -15,6 +15,8 @@ from redis.exceptions import RedisError
 
 from ..adapters.store import pool
 from ..config import Settings
+from ..observability.metrics import log
+from ..observability.tracing import setup
 
 STOP = Event()
 TOPIC = "journal"
@@ -128,6 +130,7 @@ def consume(ch, q, method, body, cache, cfg):
 
 def run():
     cfg = Settings()
+    provider = setup(None, cfg)
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: STOP.set())
     cache = Redis.from_url(
@@ -150,9 +153,11 @@ def run():
                                 consume(ch, q, method, body, cache, cfg)
                         con.process_data_events(time_limit=0.1)
             except Exception as exc:
-                print("relay_unavailable", type(exc).__name__, flush=True)
+                log("relay_unavailable", "WARNING", reason=type(exc).__name__)
                 STOP.wait(2)
     cache.close()
+    if provider:
+        provider.shutdown()
 
 
 if __name__ == "__main__":

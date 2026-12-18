@@ -1,10 +1,9 @@
 from contextlib import asynccontextmanager
-from uuid import uuid4
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from psycopg import Error
-from psycopg_pool import PoolTimeout
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from .adapters.cache import Cache
@@ -15,6 +14,8 @@ from .api.security import Auth
 from .api.system import router
 from .config import Settings
 from .domain.model import Fault
+from .observability import metrics, tracing
+
 
 def create_app(settings=None):
     cfg = settings or Settings()
@@ -22,35 +23,32 @@ def create_app(settings=None):
     @asynccontextmanager
     async def lifespan(app):
         app.state.pool.open()
+        metrics.version.labels(cfg.app_version).set(1)
         try:
             yield
         finally:
+            app.state.draining = True
             app.state.pool.close()
-            if app.state.cache is not None and app.state.cache.client:
+            if app.state.cache.client:
                 app.state.cache.client.close()
+            if provider:
+                provider.shutdown()
 
-    app = FastAPI(lifespan=lifespan, title="Сальдо")
+    app = FastAPI(
+        lifespan=lifespan,
+        title="Сальдо",
+        openapi_url=None if cfg.app_env == "stage" else "/openapi.json",
+    )
     app.state.cfg = cfg
     app.state.draining = False
     app.state.auth = Auth(cfg)
     app.state.cache = Cache(cfg)
     app.state.pool = pool(cfg.database_url.get_secret_value())
-
-    @app.middleware("http")
-    async def request_context(req, call_next):
-        req.state.rid = str(uuid4())
-        if int(req.headers.get("content-length", "0")) > cfg.max_body:
-            response = problem(req, "large")
-        else:
-            try:
-                response = await call_next(req)
-            except (Error, PoolTimeout):
-                response = problem(req, "database")
-        response.headers["X-Request-Id"] = req.state.rid
-        return response
+    app.middleware("http")(metrics.record)
 
     @app.exception_handler(Fault)
     async def domain(req, exc):
+        metrics.rejects.labels(exc.code).inc()
         return problem(req, exc.code)
 
     @app.exception_handler(RequestValidationError)
@@ -63,4 +61,8 @@ def create_app(settings=None):
 
     app.include_router(router)
     app.include_router(api)
+    static = Path("frontend/dist")
+    if static.is_dir():
+        app.mount("/", StaticFiles(directory=static, html=True), name="client")
+    provider = tracing.setup(app, cfg)
     return app

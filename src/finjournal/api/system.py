@@ -2,9 +2,12 @@ import socket
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Request, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Gauge, generate_latest
 
+from ..observability.metrics import pool_used, queue
 
 router = APIRouter()
+readiness = Gauge("journal_ready", "Database available at scrape")
 
 
 @router.get("/health")
@@ -46,3 +49,19 @@ def ready(req: Request, res: Response):
         status = "unavailable"
         res.status_code = 503
     return dict(status=status, checks=checks)
+
+
+@router.get("/metrics", include_in_schema=False)
+def metrics(req: Request):
+    pool = req.app.state.pool
+    stats = pool.get_stats()
+    pool_used.set(stats.get("pool_size", 0) - stats.get("pool_available", 0))
+    try:
+        with pool.connection(timeout=0.4) as db:
+            readiness.set(1)
+            queue.set(
+                db.execute("SELECT count(*) AS n FROM outbox WHERE sent_at IS NULL").fetchone()["n"]
+            )
+    except Exception:
+        readiness.set(0)
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
