@@ -100,6 +100,7 @@ jobs:
           docker compose up -d --no-build
           curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8080/health
           curl -fsS http://127.0.0.1:8080/version | grep "$TAG"
+          python3 scripts/compose_smoke.py
           docker compose exec -T api alembic heads
           docker compose exec -T api sh -c 'test "$(id -u)" != 0 && ! command -v uv && ! command -v pytest && ! command -v ruff'
           docker tag finjournal-api "ghcr.io/parad1ssseee/finjournal:$TAG"

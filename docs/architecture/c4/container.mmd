@@ -1,0 +1,12 @@
+flowchart TB
+ UI["Vue 3 и Nginx 1.28 · ЛР8"] -->|HTTP JSON| API["Python 3.12 FastAPI · ЛР3"]
+ API -->|SQL TCP| DB[("PostgreSQL 17 · ЛР4")]
+ API -->|RESP| Cache[("Valkey 8 · ЛР6")]
+ Worker["Python 3.12 relay · ЛР6"] -->|SQL outbox| DB
+ Worker -->|AMQP EntryAdded EntryVoided LimitSet| MQ[("RabbitMQ 4 · ЛР6")]
+ MQ -->|AMQP те же события| Worker
+ Worker -->|RESP аренда| Cache
+ Worker -->|SMTP| Mail["Mailpit 1 · ЛР6"]
+ Prom["Prometheus 3 · ЛР7"] -->|HTTP| API
+ Graf["Grafana 11 · ЛР7"] -->|HTTP PromQL| Prom
+ API -->|OTLP HTTP| Trace["Jaeger 1 · ЛР7"]
