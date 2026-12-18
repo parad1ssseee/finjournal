@@ -56,6 +56,12 @@ def summarize(rows, plans):
         else:
             groups[category] = groups.get(category, 0) + amount
     expense = sum(groups.values())
+    return dict(
+        income=income, expense=expense, net=income - expense, groups=rank_categories(groups, plans)
+    )
+
+
+def rank_categories(groups: dict[str, int], plans):
     result: list[dict] = []
     limits = {item.category: item for item in plans}
     for category in groups.keys() | limits.keys():
@@ -70,4 +76,4 @@ def summarize(rows, plans):
             )
         )
     result.sort(key=lambda g: (-g["spent"], g["category"]))
-    return dict(income=income, expense=expense, net=income - expense, groups=result)
+    return result
