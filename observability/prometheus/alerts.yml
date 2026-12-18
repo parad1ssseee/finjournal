@@ -1,0 +1,38 @@
+groups:
+  - name: journal
+    rules:
+      - alert: ApiDown
+        expr: 'up{job="api"} == 0'
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Нет ответа сервиса"}
+      - alert: ServiceNotReady
+        expr: 'journal_ready == 0'
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Нет готовности"}
+      - alert: SlowReports
+        expr: 'histogram_quantile(0.95,sum by(le)(rate(http_duration_seconds_bucket{route="/api/v1/reports",result="ok"}[5m]))) > 0.5'
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Отчёт дольше цели"}
+      - alert: Errors
+        expr: 'sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.01'
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Ошибки более 1%"}
+      - alert: DbPressure
+        expr: 'db_used >= 7'
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Занято семь соединений"}
+      - alert: NotificationsLate
+        expr: 'pending_events > 50'
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Скопились события"}
+      - alert: DeadLetters
+        expr: 'sum(rabbitmq_queue_messages{queue=~".*dead"}) > 0'
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Не доставлены уведомления"}

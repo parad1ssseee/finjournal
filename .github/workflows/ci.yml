@@ -1,0 +1,131 @@
+name: Journal
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish tested images to GHCR from main
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      PYTHONPATH: src
+      DATABASE_URL: postgresql://postgres:local_ci_only@127.0.0.1:5432/postgres
+      APP_ENV: local
+      CACHE_URL: redis://127.0.0.1:6379/0
+      BROKER_URL: amqp://127.0.0.1:5672/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.14.0'
+      - run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          uv sync --frozen
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Documents, boundaries, language
+        run: python scripts/check.py
+      - name: Format and types
+        run: |
+          ruff format --check src tests scripts migrations
+          ruff check src tests scripts migrations
+          mypy src
+      - name: Database and tests
+        run: |
+          for cycle in 1 2 3; do alembic upgrade head && alembic downgrade base || exit 1; done
+          alembic upgrade head
+          pytest -q --cov --cov-branch --cov-fail-under=75
+          pytest -q tests/unit -n 2 --randomly-seed=42
+          python scripts/mutations.py
+      - name: Client, schemas and browser tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run generate
+          git diff --exit-code -- src/generated.js
+          npm run lint
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          cd ..
+          python -m finjournal &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/health
+          cd frontend
+          npm run e2e
+      - name: Render diagrams
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mermaid" @mermaid-js/mermaid-cli@11 --ignore-scripts
+          printf '{"executablePath":"/usr/bin/google-chrome","args":["--no-sandbox"]}' > "$RUNNER_TEMP/browser.json"
+          for f in $(find docs -name '*.mmd'); do
+            "$RUNNER_TEMP/mermaid/node_modules/.bin/mmdc" -p "$RUNNER_TEMP/browser.json" -i "$f" -o "$RUNNER_TEMP/$(basename "$f").svg"
+          done
+  images:
+    name: Containers
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build once and smoke test
+        run: |
+          python3 scripts/configure.py
+          TAG=sha-$GITHUB_SHA
+          docker compose build --build-arg APP_VERSION="$TAG"
+          docker compose up -d --no-build
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8080/health
+          curl -fsS http://127.0.0.1:8080/version | grep "$TAG"
+          python3 scripts/compose_smoke.py
+          docker compose stop cache
+          python3 scripts/degradation.py
+          docker compose start cache
+          docker compose exec -T db psql -U journal -d journal -c "SELECT kind,count(*) FROM audit_log GROUP BY kind"
+          docker compose exec -T api alembic heads
+          docker compose exec -T api sh -c 'test "$(id -u)" != 0 && ! command -v uv && ! command -v pytest && ! command -v ruff'
+          docker tag finjournal-api "ghcr.io/parad1ssseee/finjournal:$TAG"
+          docker tag finjournal-web "ghcr.io/parad1ssseee/finjournal-web:$TAG"
+          test "$(docker image inspect finjournal-api --format '{{.Size}}')" -lt 550000000
+          docker compose -f compose.prod.yaml config --quiet
+        env:
+          TAG: sha-${{ github.sha }}
+      - name: Diagnostics
+        if: failure()
+        run: docker compose logs --tail 30 api migrate web worker
+      - name: Registry login
+        if: github.ref == 'refs/heads/main' && inputs.publish
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish verified artifacts
+        if: github.ref == 'refs/heads/main' && inputs.publish
+        run: |
+          for image in finjournal finjournal-web; do
+            docker push "ghcr.io/parad1ssseee/$image:sha-$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

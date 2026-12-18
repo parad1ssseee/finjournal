@@ -1,0 +1,896 @@
+openapi: 3.0.3
+info:
+  title: Сальдо
+  version: 1.0.0
+  description: Целые копейки и календарные даты.
+  license:
+    name: MIT
+    url: https://opensource.org/license/mit
+servers:
+- url: http://127.0.0.1:8000
+paths:
+  /api/v1/users:
+    post:
+      operationId: register
+      summary: Register
+      security: []
+      parameters: []
+      responses:
+        '201':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tokens'
+              example:
+                access: example.access
+                refresh: example.refresh
+          headers:
+            Location:
+              schema:
+                type: string
+        '401':
+          description: Ошибка 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ошибка 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ошибка 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Ошибка 413
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Ошибка 422
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Ошибка 429
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Ошибка 500
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Ошибка 503
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+            example:
+              login: demo_user
+              password: Example-input-only
+  /api/v1/sessions:
+    post:
+      operationId: login
+      summary: Login
+      security: []
+      parameters: []
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tokens'
+              example:
+                access: example.access
+                refresh: example.refresh
+        '401':
+          description: Ошибка 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ошибка 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ошибка 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Ошибка 413
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Ошибка 422
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Ошибка 429
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Ошибка 500
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Ошибка 503
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+            example:
+              login: demo_user
+              password: Example-input-only
+  /api/v1/sessions/refresh:
+    post:
+      operationId: refresh
+      summary: Refresh
+      security: []
+      parameters: []
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tokens'
+              example:
+                access: example.access
+                refresh: example.refresh
+        '401':
+          description: Ошибка 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ошибка 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ошибка 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Ошибка 413
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Ошибка 422
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Ошибка 429
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Ошибка 500
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Ошибка 503
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+            example:
+              refresh: example.refresh
+  /api/v1/entries:
+    post:
+      operationId: create
+      summary: Create
+      security:
+      - Bearer: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        example: f8eabd88-39f8-44a9-ae8a-7b887abd1504
+      responses:
+        '201':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+              example:
+                day: '2026-03-10'
+                kind: expense
+                amount: 640000
+                category: Продукты
+                id: 1
+                state: active
+          headers:
+            Location:
+              schema:
+                type: string
+        '401':
+          description: Ошибка 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ошибка 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ошибка 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Ошибка 413
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Ошибка 422
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Ошибка 429
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Ошибка 500
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Ошибка 503
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Create'
+            example:
+              day: '2026-03-10'
+              kind: expense
+              amount: 640000
+              category: Продукты
+    get:
+      operationId: history
+      summary: History
+      security:
+      - Bearer: []
+      parameters:
+      - name: month
+        in: query
+        required: true
+        schema:
+          pattern: ^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$
+          title: Month
+          type: string
+        example: 2026-03
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+        example: 30
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        example: 0
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+              example:
+                items:
+                - day: '2026-03-10'
+                  kind: expense
+                  amount: 640000
+                  category: Продукты
+                  id: 1
+                  state: active
+                total: 1
+        '401':
+          description: Ошибка 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ошибка 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ошибка 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Ошибка 413
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Ошибка 422
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Ошибка 429
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Ошибка 500
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Ошибка 503
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/reports:
+    get:
+      operationId: report
+      summary: Report
+      security:
+      - Bearer: []
+      parameters:
+      - name: month
+        in: query
+        required: true
+        schema:
+          pattern: ^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$
+          title: Month
+          type: string
+        example: 2026-03
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+              example:
+                income: 0
+                expense: 640000
+                net: -640000
+                groups:
+                - category: Продукты
+                  spent: 640000
+                  limit: 0
+                  left: 0
+        '401':
+          description: Ошибка 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ошибка 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ошибка 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Ошибка 413
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Ошибка 422
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Ошибка 429
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Ошибка 500
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Ошибка 503
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/entries/{entry_id}:
+    delete:
+      operationId: cancel
+      summary: Cancel
+      security:
+      - Bearer: []
+      parameters:
+      - name: entry_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+              example:
+                day: '2026-03-10'
+                kind: expense
+                amount: 640000
+                category: Продукты
+                id: 1
+                state: void
+        '401':
+          description: Ошибка 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ошибка 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ошибка 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Ошибка 413
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Ошибка 422
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Ошибка 429
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Ошибка 500
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Ошибка 503
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/limits:
+    put:
+      operationId: budget
+      summary: Budget
+      security:
+      - Bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Limit'
+              example:
+                month: 2026-03
+                category: Продукты
+                amount: 700000
+        '401':
+          description: Ошибка 401
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ошибка 404
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ошибка 409
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Ошибка 413
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Ошибка 422
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Ошибка 429
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Ошибка 500
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Ошибка 503
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Limit'
+            example:
+              month: 2026-03
+              category: Продукты
+              amount: 700000
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Credentials:
+      additionalProperties: false
+      properties:
+        login:
+          pattern: ^[a-z0-9_]{3,32}$
+          title: Login
+          type: string
+        password:
+          maxLength: 128
+          minLength: 10
+          title: Password
+          type: string
+      required:
+      - login
+      - password
+      title: Credentials
+      type: object
+    Refresh:
+      additionalProperties: false
+      properties:
+        refresh:
+          title: Refresh
+          type: string
+      required:
+      - refresh
+      title: Refresh
+      type: object
+    Tokens:
+      additionalProperties: false
+      properties:
+        refresh:
+          title: Refresh
+          type: string
+        access:
+          title: Access
+          type: string
+      required:
+      - refresh
+      - access
+      title: Tokens
+      type: object
+    Create:
+      additionalProperties: false
+      properties:
+        kind:
+          enum:
+          - income
+          - expense
+          title: Kind
+          type: string
+        amount:
+          maximum: 99999999999
+          minimum: 1
+          title: Amount
+          type: integer
+        category:
+          enum:
+          - Продукты
+          - Транспорт
+          - Дом
+          - Досуг
+          - Здоровье
+          - Другое
+          title: Category
+          type: string
+        day:
+          format: date
+          title: Day
+          type: string
+      required:
+      - kind
+      - amount
+      - category
+      - day
+      title: Create
+      type: object
+    Entry:
+      additionalProperties: false
+      properties:
+        kind:
+          enum:
+          - income
+          - expense
+          title: Kind
+          type: string
+        amount:
+          maximum: 99999999999
+          minimum: 1
+          title: Amount
+          type: integer
+        category:
+          enum:
+          - Продукты
+          - Транспорт
+          - Дом
+          - Досуг
+          - Здоровье
+          - Другое
+          title: Category
+          type: string
+        day:
+          format: date
+          title: Day
+          type: string
+        id:
+          title: Id
+          type: integer
+        state:
+          enum:
+          - active
+          - void
+          title: State
+          type: string
+      required:
+      - kind
+      - amount
+      - category
+      - day
+      - id
+      - state
+      title: Entry
+      type: object
+    Limit:
+      additionalProperties: false
+      properties:
+        month:
+          pattern: ^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$
+          title: Month
+          type: string
+        category:
+          enum:
+          - Продукты
+          - Транспорт
+          - Дом
+          - Досуг
+          - Здоровье
+          - Другое
+          title: Category
+          type: string
+        amount:
+          maximum: 99999999999
+          minimum: 1
+          title: Amount
+          type: integer
+      required:
+      - month
+      - category
+      - amount
+      title: Limit
+      type: object
+    History:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/Entry'
+          title: Items
+          type: array
+        total:
+          title: Total
+          type: integer
+      required:
+      - items
+      - total
+      title: History
+      type: object
+    Group:
+      additionalProperties: false
+      properties:
+        category:
+          title: Category
+          type: string
+        spent:
+          title: Spent
+          type: integer
+        limit:
+          title: Limit
+          type: integer
+        left:
+          title: Left
+          type: integer
+      required:
+      - category
+      - spent
+      - limit
+      - left
+      title: Group
+      type: object
+    Report:
+      additionalProperties: false
+      properties:
+        income:
+          title: Income
+          type: integer
+        expense:
+          title: Expense
+          type: integer
+        net:
+          title: Net
+          type: integer
+        groups:
+          items:
+            $ref: '#/components/schemas/Group'
+          title: Groups
+          type: array
+      required:
+      - income
+      - expense
+      - net
+      - groups
+      title: Report
+      type: object
+    Problem:
+      additionalProperties: false
+      properties:
+        type:
+          title: Type
+          type: string
+        title:
+          title: Title
+          type: string
+        status:
+          title: Status
+          type: integer
+        request_id:
+          title: Request Id
+          type: string
+        fields:
+          items:
+            type: string
+          title: Fields
+          type: array
+      required:
+      - type
+      - title
+      - status
+      - request_id
+      - fields
+      title: Problem
+      type: object
