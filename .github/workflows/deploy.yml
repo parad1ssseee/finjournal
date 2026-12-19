@@ -41,7 +41,7 @@ jobs:
           export TAG
           docker compose -f compose.prod.yaml pull
           if [ "$ROLLBACK" = true ]; then
-            docker compose -f compose.prod.yaml up -d --no-deps api worker
+            docker compose -f compose.prod.yaml up -d --no-deps api worker web
           else
             docker compose -f compose.prod.yaml up -d
           fi
