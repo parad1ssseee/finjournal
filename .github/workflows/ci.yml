@@ -1,7 +1,7 @@
-name: Lab 02
+name: Lab 03
 on:
   push:
-    branches: [lab-02]
+    branches: [lab-03]
 permissions:
   contents: read
 jobs:
@@ -14,3 +14,9 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pyyaml
       - run: python scripts/check.py
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.14.0'
+      - run: uv sync --frozen
+      - run: uv run pytest -q tests/unit/test_characterization.py
