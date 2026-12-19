@@ -1,7 +1,7 @@
-name: Lab 05
+name: Lab 06
 on:
   push:
-    branches: [lab-05]
+    branches: [lab-06]
 permissions:
   contents: read
 jobs:

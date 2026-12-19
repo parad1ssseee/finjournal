@@ -1,0 +1,14 @@
+flowchart TB
+ Git[GitHub Actions] -->|образы sha| R[GHCR]
+ Git -->|ручной запуск SSH| H[Учебный стенд]
+ H -->|pull| R
+ subgraph Compose
+ Web[Nginx] -->|HTTP| API[FastAPI]
+ API --> DB[(PostgreSQL)]
+ API --> Cache[(Valkey)]
+ W[Worker] --> DB
+ W --> Q[(RabbitMQ)]
+ W --> Cache
+ W --> Mail[Mailpit]
+ end
+ H -->|Compose| Web

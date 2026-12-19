@@ -7,6 +7,7 @@ from psycopg import Error
 from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
 
+from .adapters.cache import Cache
 from .adapters.store import pool
 from .api.errors import problem
 from .api.routes import api
@@ -30,8 +31,9 @@ def create_app(settings=None):
 
     app = FastAPI(lifespan=lifespan, title="Сальдо")
     app.state.cfg = cfg
+    app.state.draining = False
     app.state.auth = Auth(cfg)
-    app.state.cache = None
+    app.state.cache = Cache(cfg)
     app.state.pool = pool(cfg.database_url.get_secret_value())
 
     @app.middleware("http")
