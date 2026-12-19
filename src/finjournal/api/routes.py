@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Path, Query, Request, Response
+from opentelemetry import trace
 
 from ..domain.model import Budget, Entry
 from ..services.ledger import Ledger
@@ -70,4 +71,5 @@ def plan(body: s.Limit, owner: Owner, service: Service):
 
 @api.get("/reports", response_model=s.Report)
 def report(month: s.Month, owner: Owner, service: Service):
-    return service.report(owner, month)
+    with trace.get_tracer(__name__).start_as_current_span("monthly.report"):
+        return service.report(owner, month)
