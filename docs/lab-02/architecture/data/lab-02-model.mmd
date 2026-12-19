@@ -1,0 +1,50 @@
+erDiagram
+ accounts ||--o{ entries : records
+ accounts ||--o{ budgets : sets
+ accounts ||--o{ outbox : raises
+ accounts ||--o{ audit_log : acts
+ outbox ||--|| audit_log : corresponds
+ accounts {
+  bigint id PK
+  timestamptz created_at
+  text login UK
+  text password_hash
+  bigint version
+ }
+ entries {
+  bigint id PK
+  timestamptz created_at
+  bigint owner FK
+  uuid dedup
+  date day
+  text category
+  text kind
+  bigint amount
+  text state
+ }
+ budgets {
+  bigint id PK
+  timestamptz created_at
+  bigint owner FK
+  date month
+  text category
+  bigint amount
+ }
+ outbox {
+  uuid id PK
+  timestamptz created_at
+  bigint owner FK
+  text kind
+  bigint item_id
+  text month
+  bigint version
+  timestamptz sent_at
+ }
+ audit_log {
+  bigint id PK
+  timestamptz created_at
+  bigint owner FK
+  uuid event_id FK, UK
+  bigint item_id
+  text kind
+ }

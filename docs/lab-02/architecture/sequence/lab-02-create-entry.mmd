@@ -1,0 +1,26 @@
+sequenceDiagram
+ participant UI as Vue
+ participant API as FastAPI
+ participant DB as PostgreSQL
+ participant W as Worker
+ participant Q as RabbitMQ
+ UI->>API: POST entries с JWT и UUID
+ API->>API: Проверка доступа и суммы
+ alt Сумма равна нулю AC-02.3
+ API-->>UI: 422 invalid
+ else Допустимый запрос
+ API->>DB: BEGIN и INSERT ON CONFLICT
+ alt Ключ занят и тело изменено AC-02.2
+ API->>DB: ROLLBACK
+ API-->>UI: 422 key-reused
+ else Точный повтор AC-02.4
+ API-->>UI: 201 прежний ID
+ else Новая запись AC-02.1
+ API->>DB: Версия, аудит, outbox, COMMIT
+ API-->>UI: 201 Location
+ W->>DB: SELECT FOR UPDATE SKIP LOCKED
+ W->>Q: EntryAdded
+ Q-->>W: Подтверждение
+ W->>DB: sent_at и COMMIT
+ end
+ end
